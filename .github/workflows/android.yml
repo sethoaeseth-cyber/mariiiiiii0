@@ -1,0 +1,45 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout game
+        uses: actions/checkout@v4
+        with:
+          path: game
+
+      - name: Package .love file
+        run: |
+          cd game
+          zip -9 -r ../game.love . -x ".git/*" ".github/*" "_DO_NOT_INCLUDE/*"
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Get love-android (LOVE 11.5)
+        run: |
+          git clone --depth 1 --branch 11.5 --recurse-submodules --shallow-submodules https://github.com/love2d/love-android.git
+
+      - name: Add game to the APK
+        run: |
+          mkdir -p love-android/app/src/embed/assets
+          cp game.love love-android/app/src/embed/assets/game.love
+
+      - name: Build debug APK
+        working-directory: love-android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleEmbedNoRecordDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mari0-apk
+          path: love-android/app/build/outputs/apk/embedNoRecord/debug/*.apk
