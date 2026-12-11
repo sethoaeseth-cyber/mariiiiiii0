@@ -4,12 +4,17 @@
 	Licensed under MIT. You should not have received a copy of the MIT license with this program because just google for it, cmon.
 ]]
 
+tc = require("touchcontrols")
 function love.load()
 	isweb = love.system.getOS() == "Web" -- running in a browser through love.js
 	if isweb then
-		-- there's nothing to quit to in a browser tab
-		love.event.quit = function() end
-	end
+    scale = webscale()
+end
+if love.system.getOS() == "Android" then
+    scale = tc.fitscale()
+end
+changescale(scale, fullscreen)
+tc.install()
 
 	love.filesystem.setIdentity("mari0")
 	if not love.filesystem.getSaveDirectory():match("LOVE") then
